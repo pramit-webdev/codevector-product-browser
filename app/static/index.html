@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browse 200,000 products with stable cursor pagination.">
+    <title>Vector Market — Product Catalogue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Vector Market home">
+        <span class="brand-mark">V</span>
+        <span>VECTOR MARKET</span>
+      </a>
+      <nav>
+        <a href="/">Catalogue</a>
+        <a href="/docs">API Docs</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">THE CATALOGUE / 2026</p>
+          <h1>Good things,<br><em>discovered fast.</em></h1>
+          <p class="hero-copy">Two hundred thousand products. One stable, lightning-fast catalogue.</p>
+        </div>
+        <div class="hero-note">
+          <span class="pulse"></span>
+          <span>LIVE DATABASE</span>
+          <strong>200K</strong>
+          <small>PRODUCTS &amp; COUNTING</small>
+        </div>
+      </section>
+
+      <section class="catalogue" aria-labelledby="catalogue-heading">
+        <div class="catalogue-head">
+          <div>
+            <p class="eyebrow">EXPLORE THE COLLECTION</p>
+            <h2 id="catalogue-heading">Newest arrivals</h2>
+          </div>
+          <p id="result-status" class="result-status" aria-live="polite">Loading catalogue…</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter by category">
+          <button class="filter active" data-category="">All products</button>
+          <button class="filter" data-category="electronics">Electronics</button>
+          <button class="filter" data-category="books">Books</button>
+          <button class="filter" data-category="home">Home</button>
+          <button class="filter" data-category="sports">Sports</button>
+          <button class="filter" data-category="clothing">Clothing</button>
+        </div>
+
+        <div id="product-grid" class="product-grid" aria-live="polite"></div>
+
+        <div id="empty-state" class="state-card hidden">
+          <span>∅</span>
+          <h3>Nothing here yet</h3>
+          <p>Try another category to keep exploring.</p>
+        </div>
+
+        <div id="error-state" class="state-card hidden">
+          <span>!</span>
+          <h3>Catalogue unavailable</h3>
+          <p id="error-message">Please try again in a moment.</p>
+          <button id="retry-button" class="primary-button">Try again</button>
+        </div>
+
+        <div class="load-more-wrap">
+          <button id="load-more" class="load-more hidden">
+            <span>Load more products</span>
+            <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>BUILT FOR CODEVECTOR</p>
+      <p>FAST BY DESIGN <span>•</span> CONSISTENT BY DEFAULT</p>
+    </footer>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
