@@ -81,6 +81,14 @@ pytest
 Tests cover cursor signing and a complete browse where a new product is inserted
 and an existing product is updated between page requests.
 
+## Postman
+
+Import `postman/CodeVector-Product-Browser.postman_collection.json` into Postman.
+It targets the live Render deployment by default. Run the collection in order so
+the first-page request captures a cursor for the second-page duplicate check.
+Change the `baseUrl` collection variable to `http://localhost:8000` for local
+testing.
+
 ## API response
 
 ```json

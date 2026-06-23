@@ -1,0 +1,258 @@
+{
+  "info": {
+    "_postman_id": "3db98229-7476-4c65-b58d-e48ee78bc082",
+    "name": "CodeVector Product Browser",
+    "description": "Live API checks for the CodeVector take-home assignment. The first products request automatically saves its next_cursor for the second-page request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://codevector-products-lqvk.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "nextCursor",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Checks whether the API is running."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Service is healthy', () => {",
+              "  pm.expect(pm.response.json()).to.eql({ status: 'ok' });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "First Page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Gets the newest five products and saves next_cursor as a collection variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns five products', () => pm.expect(body.items).to.have.lengthOf(5));",
+                  "pm.test('Has another page', () => pm.expect(body.has_more).to.be.true);",
+                  "pm.test('Products are newest first', () => {",
+                  "  for (let i = 1; i < body.items.length; i += 1) {",
+                  "    pm.expect(new Date(body.items[i - 1].created_at).getTime()).to.be.at.least(new Date(body.items[i].created_at).getTime());",
+                  "  }",
+                  "});",
+                  "pm.collectionVariables.set('nextCursor', body.next_cursor);",
+                  "pm.collectionVariables.set('firstPageIds', JSON.stringify(body.items.map(item => item.id)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Second Page Using Cursor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?limit=5&cursor={{nextCursor}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "cursor",
+                  "value": "{{nextCursor}}"
+                }
+              ]
+            },
+            "description": "Run First Page before this request. Confirms cursor pagination does not duplicate products."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const firstPageIds = JSON.parse(pm.collectionVariables.get('firstPageIds') || '[]');",
+                  "pm.test('Returns five products', () => pm.expect(body.items).to.have.lengthOf(5));",
+                  "pm.test('No duplicates from first page', () => {",
+                  "  const duplicates = body.items.filter(item => firstPageIds.includes(item.id));",
+                  "  pm.expect(duplicates).to.have.lengthOf(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter by Books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?category=books&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "books"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Returns ten products', () => pm.expect(body.items).to.have.lengthOf(10));",
+                  "pm.test('Every product is a book', () => {",
+                  "  pm.expect(body.items.every(item => item.category === 'books')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Cursor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?cursor=invalid",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "invalid"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns a cursor error', () => pm.expect(pm.response.json().detail).to.include('Cursor'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Limit Too Large",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?limit=101",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "101"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI Schema",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/openapi.json",
+          "host": ["{{baseUrl}}"],
+          "path": ["openapi.json"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Products endpoint is documented', () => {",
+              "  pm.expect(pm.response.json().paths).to.have.property('/products');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
